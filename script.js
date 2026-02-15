@@ -269,9 +269,24 @@ function showSuccessScreen(appointmentId) {
 }
 
 // Начать диагностику
-async function startDiagnostic() {
+function startDiagnostic() {
     showScreen('diagnostic-screen');
     currentScreen = 'diagnostic-screen';
+    
+    // Показываем экран ввода описания проблемы
+    document.getElementById('diagnostic-description-screen').style.display = 'block';
+    document.getElementById('diagnostic-question-screen').style.display = 'none';
+    document.getElementById('problem-description').value = '';
+}
+
+// Отправить описание проблемы
+async function submitProblemDescription() {
+    const description = document.getElementById('problem-description').value.trim();
+    
+    if (!description || description.length < 10) {
+        tg.showAlert('Пожалуйста, опишите проблему подробнее (минимум 10 символов)');
+        return;
+    }
     
     const user = tg.initDataUnsafe?.user;
     const userId = user ? user.id : Math.floor(Math.random() * 1000000);
@@ -285,7 +300,8 @@ async function startDiagnostic() {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                userId: userId
+                userId: userId,
+                problemDescription: description
             })
         });
         
@@ -294,7 +310,18 @@ async function startDiagnostic() {
         if (result.success) {
             diagnosticSessionId = result.session_id;
             if (result.question) {
+                // Скрываем экран описания, показываем вопросы
+                document.getElementById('diagnostic-description-screen').style.display = 'none';
+                document.getElementById('diagnostic-question-screen').style.display = 'block';
                 showDiagnosticQuestion(result.question);
+            } else if (result.suggested_repair_type) {
+                // Если сразу определили тип ремонта
+                selectedRepairType = result.suggested_repair_type;
+                tg.showAlert(`Рекомендуемый тип ремонта: ${result.suggested_repair_type.name}`);
+                showTimeSelection();
+            } else {
+                tg.showAlert('Не удалось определить проблему. Пожалуйста, выберите тип ремонта вручную.');
+                showRepairTypes();
             }
         } else {
             tg.showAlert(result.error || 'Ошибка начала диагностики');
@@ -317,17 +344,37 @@ function showDiagnosticQuestion(question) {
     const answersDiv = document.getElementById('diagnostic-answers');
     answersDiv.innerHTML = '';
     
-    // Простые варианты ответов (можно расширить)
-    const answers = ['Да', 'Нет', 'Не знаю'];
-    answers.forEach(answer => {
-        const btn = document.createElement('div');
-        btn.className = 'diagnostic-answer-btn';
-        btn.textContent = answer;
-        btn.onclick = () => answerDiagnosticQuestion(answer);
-        answersDiv.appendChild(btn);
-    });
+    // Если вопрос требует текстового ответа
+    if (question.type === 'text') {
+        const inputDiv = document.createElement('div');
+        inputDiv.innerHTML = `
+            <textarea id="diagnostic-text-answer" placeholder="Введите ваш ответ..." rows="3" style="width: 100%; padding: 12px; border-radius: 12px; border: 2px solid var(--tg-theme-hint-color, #e0e0e0); font-family: inherit; font-size: 16px;"></textarea>
+            <button class="btn btn-primary" onclick="submitTextAnswer()" style="margin-top: 10px;">Отправить</button>
+        `;
+        answersDiv.appendChild(inputDiv);
+    } else {
+        // Варианты ответов Да/Нет
+        const answers = ['Да', 'Нет'];
+        answers.forEach(answer => {
+            const btn = document.createElement('div');
+            btn.className = 'diagnostic-answer-btn';
+            btn.textContent = answer;
+            btn.onclick = () => answerDiagnosticQuestion(answer);
+            answersDiv.appendChild(btn);
+        });
+    }
     
     document.getElementById('diagnostic-back-btn').style.display = 'block';
+}
+
+// Отправить текстовый ответ
+async function submitTextAnswer() {
+    const answer = document.getElementById('diagnostic-text-answer').value.trim();
+    if (!answer) {
+        tg.showAlert('Пожалуйста, введите ответ');
+        return;
+    }
+    await answerDiagnosticQuestion(answer);
 }
 
 // Ответить на диагностический вопрос

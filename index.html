@@ -41,9 +41,17 @@
         <div id="diagnostic-screen" class="screen">
             <div class="card">
                 <h2>Диагностика проблемы</h2>
-                <div id="diagnostic-question"></div>
-                <div id="diagnostic-answers"></div>
-                <button class="btn btn-back" onclick="showWelcomeScreen()" id="diagnostic-back-btn" style="display:none;">Назад</button>
+                <div id="diagnostic-description-screen">
+                    <p>Опишите, что случилось с вашим автомобилем:</p>
+                    <textarea id="problem-description" placeholder="Например: машина не заводится, странные звуки при торможении, горит лампочка на панели и т.д." rows="5"></textarea>
+                    <button class="btn btn-primary" onclick="submitProblemDescription()">Отправить</button>
+                    <button class="btn btn-back" onclick="showWelcomeScreen()">Назад</button>
+                </div>
+                <div id="diagnostic-question-screen" style="display:none;">
+                    <div id="diagnostic-question"></div>
+                    <div id="diagnostic-answers"></div>
+                    <button class="btn btn-back" onclick="showWelcomeScreen()" id="diagnostic-back-btn" style="display:none;">Назад</button>
+                </div>
             </div>
         </div>
 
