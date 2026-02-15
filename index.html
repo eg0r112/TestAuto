@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автосервис - Запись на ремонт</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Автосервис</h1>
+            <p>Запись на ремонт автомобиля</p>
+        </header>
+
+        <!-- Экран выбора: знает ли пользователь проблему -->
+        <div id="welcome-screen" class="screen active">
+            <div class="card">
+                <h2>Что нужно отремонтировать?</h2>
+                <button class="btn btn-primary" onclick="showRepairTypes()">
+                    Я знаю, что нужно ремонтировать
+                </button>
+                <button class="btn btn-secondary" onclick="startDiagnostic()">
+                    Помогите определить проблему
+                </button>
+            </div>
+        </div>
+
+        <!-- Экран выбора типа ремонта -->
+        <div id="repair-types-screen" class="screen">
+            <div class="card">
+                <h2>Выберите тип ремонта</h2>
+                <div id="repair-types-list"></div>
+                <button class="btn btn-back" onclick="showWelcomeScreen()">Назад</button>
+            </div>
+        </div>
+
+        <!-- Экран диагностики -->
+        <div id="diagnostic-screen" class="screen">
+            <div class="card">
+                <h2>Диагностика проблемы</h2>
+                <div id="diagnostic-question"></div>
+                <div id="diagnostic-answers"></div>
+                <button class="btn btn-back" onclick="showWelcomeScreen()" id="diagnostic-back-btn" style="display:none;">Назад</button>
+            </div>
+        </div>
+
+        <!-- Экран выбора времени -->
+        <div id="time-selection-screen" class="screen">
+            <div class="card">
+                <h2>Выберите время</h2>
+                <div class="date-selector">
+                    <label>Дата:</label>
+                    <input type="date" id="appointment-date" min="" onchange="loadAvailableSlots()">
+                </div>
+                <div id="time-slots"></div>
+                <div id="selected-repair-info"></div>
+                <button class="btn btn-back" onclick="goBackFromTimeSelection()">Назад</button>
+            </div>
+        </div>
+
+        <!-- Экран ввода данных -->
+        <div id="user-data-screen" class="screen">
+            <div class="card">
+                <h2>Ваши данные</h2>
+                <div class="form-group">
+                    <label>Ваше имя:</label>
+                    <input type="text" id="user-name" placeholder="Введите ваше имя">
+                </div>
+                <div class="form-group">
+                    <label>Телефон:</label>
+                    <input type="tel" id="user-phone" placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label>Дополнительная информация:</label>
+                    <textarea id="user-description" placeholder="Опишите проблему подробнее (необязательно)"></textarea>
+                </div>
+                <div id="appointment-summary"></div>
+                <button class="btn btn-primary" onclick="createAppointment()">Подтвердить запись</button>
+                <button class="btn btn-back" onclick="goBackFromUserData()">Назад</button>
+            </div>
+        </div>
+
+        <!-- Экран успеха -->
+        <div id="success-screen" class="screen">
+            <div class="card success-card">
+                <div class="success-icon">✅</div>
+                <h2>Запись успешно создана!</h2>
+                <div id="success-details"></div>
+                <button class="btn btn-primary" onclick="resetApp()">Создать новую запись</button>
+            </div>
+        </div>
+
+        <!-- Экран загрузки -->
+        <div id="loading-screen" class="screen">
+            <div class="loading-spinner"></div>
+            <p>Загрузка...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель механика</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="admin.css">
+    <script src="config.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 Панель механика</h1>
+        </header>
+
+        <div class="date-selector">
+            <label>Дата:</label>
+            <input type="date" id="admin-date" min="" onchange="loadAppointments()">
+        </div>
+
+        <div id="appointments-list"></div>
+    </div>
+
+    <!-- Модальное окно для переноса записи -->
+    <div id="reschedule-modal" class="modal">
+        <div class="modal-content">
+            <h2>Перенести запись</h2>
+            <div id="reschedule-appointment-info"></div>
+            <div class="date-selector">
+                <label>Новая дата:</label>
+                <input type="date" id="reschedule-date" min="">
+            </div>
+            <div id="reschedule-time-slots"></div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="confirmReschedule()">Подтвердить</button>
+                <button class="btn btn-secondary" onclick="closeRescheduleModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
