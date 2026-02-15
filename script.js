@@ -270,13 +270,20 @@ function showSuccessScreen(appointmentId) {
 
 // Начать диагностику
 function startDiagnostic() {
-    showScreen('diagnostic-screen');
+    // Устанавливаем текущий экран перед показом
     currentScreen = 'diagnostic-screen';
+    showScreen('diagnostic-screen');
     
     // Показываем экран ввода описания проблемы
     document.getElementById('diagnostic-description-screen').style.display = 'block';
     document.getElementById('diagnostic-question-screen').style.display = 'none';
     document.getElementById('problem-description').value = '';
+    
+    // Скрываем кнопку "Назад" для вопросов
+    document.getElementById('diagnostic-back-btn').style.display = 'none';
+    
+    // Убеждаемся, что экран загрузки скрыт
+    document.getElementById('loading-screen').classList.remove('active');
 }
 
 // Отправить описание проблемы
@@ -316,7 +323,11 @@ async function submitProblemDescription() {
                 showDiagnosticQuestion(result.question);
             } else if (result.suggested_repair_type) {
                 // Если сразу определили тип ремонта
-                selectedRepairType = result.suggested_repair_type;
+                selectedRepairType = {
+                    id: result.suggested_repair_type.id,
+                    name: result.suggested_repair_type.name,
+                    durationMinutes: result.suggested_repair_type.duration_minutes
+                };
                 tg.showAlert(`Рекомендуемый тип ремонта: ${result.suggested_repair_type.name}`);
                 showTimeSelection();
             } else {
@@ -399,7 +410,11 @@ async function answerDiagnosticQuestion(answer) {
             if (result.completed) {
                 // Диагностика завершена
                 if (result.suggested_repair_type) {
-                    selectedRepairType = result.suggested_repair_type;
+                    selectedRepairType = {
+                        id: result.suggested_repair_type.id,
+                        name: result.suggested_repair_type.name,
+                        durationMinutes: result.suggested_repair_type.duration_minutes
+                    };
                     tg.showAlert(`Рекомендуемый тип ремонта: ${result.suggested_repair_type.name}`);
                     showTimeSelection();
                 } else {
